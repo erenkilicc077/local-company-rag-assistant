@@ -1,0 +1,14 @@
+{
+  "name": "local-company-rag-assistant",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Independent educational RAG chatbot built with n8n, Ollama and Qdrant.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.cjs",
+    "test": "node --test tests/rag.test.cjs tests/ui.test.cjs"
+  }
+}

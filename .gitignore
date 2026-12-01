@@ -1,0 +1,42 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.env
+credentials.json
+**/credentials*.json
+original-container.json
+docker-inspect*.json
+labels.txt
+
+# Runtime storage and private backups
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.n8n/
+n8n_data/
+qdrant_storage/
+storage/
+backups/
+**/n8n-*-backup-*/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.db
+*.db-*
+*.log
+
+# Downloaded company material and generated vectors
+data/raw/
+data/vectors/
+downloads/
+*.gguf
+*.safetensors
+*.bin
+
+# Local editor and OS state
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

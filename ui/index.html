@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Şirket Bilgi Asistanı</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #16181d; --muted: #5d6470; --line: #e2e5ea;
+  --accent: #2f5bd3; --accent-ink: #ffffff; --user: #2f5bd3; --user-ink: #ffffff;
+  --ok: #1f7a4d; --ok-bg: #e5f4ec; --warn: #8a5a00; --warn-bg: #fdf1dc; --bad: #b3261e; --bad-bg: #fbe7e5;
+  --quote: #f1f3f7; --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111317; --panel: #1a1d23; --ink: #e8eaee; --muted: #9aa1ad; --line: #2c313a;
+    --accent: #7c9cff; --accent-ink: #0d1020; --user: #3b5bc4; --user-ink: #ffffff;
+    --ok: #6fd3a0; --ok-bg: #16352a; --warn: #f0c066; --warn-bg: #3a2e14; --bad: #ff8f86; --bad-bg: #3d1c1a;
+    --quote: #22262e;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.app { max-width: 880px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; padding: 0 16px; }
+header { padding: 20px 0 12px; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between; border-bottom: 1px solid var(--line); }
+h1 { font-size: 20px; margin: 0; letter-spacing: -.01em; }
+.sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); display: inline-flex; gap: 6px; align-items: center; cursor: default; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.pill.ok .dot { background: var(--ok); } .pill.bad .dot { background: var(--bad); }
+.notice { font-size: 12.5px; color: var(--muted); padding: 10px 0; }
+.alert { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--warn-bg); color: var(--warn); font-size: 13px; display: none; }
+main { flex: 1; padding: 12px 0 24px; display: flex; flex-direction: column; gap: 14px; }
+.empty { margin: auto 0; text-align: center; color: var(--muted); padding: 32px 0; }
+.empty h2 { color: var(--ink); font-size: 18px; margin: 0 0 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+.chip { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 13.5px; cursor: pointer; }
+.chip:hover { border-color: var(--accent); }
+.msg { max-width: 92%; padding: 12px 14px; border-radius: var(--radius); white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.user { align-self: flex-end; background: var(--user); color: var(--user-ink); border-bottom-right-radius: 4px; }
+.msg.bot { align-self: flex-start; background: var(--panel); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.badge { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 6px; margin-bottom: 6px; white-space: normal; }
+.badge.ok { background: var(--ok-bg); color: var(--ok); } .badge.warn { background: var(--warn-bg); color: var(--warn); } .badge.bad { background: var(--bad-bg); color: var(--bad); }
+.sources { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; white-space: normal; }
+.sources a { color: var(--accent); }
+.sources ul { margin: 4px 0 0; padding-left: 18px; }
+details { margin-top: 8px; font-size: 13px; white-space: normal; }
+summary { cursor: pointer; color: var(--muted); }
+.chunk { margin-top: 8px; padding: 8px 10px; background: var(--quote); border-radius: 8px; }
+.chunk-head { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+.chunk-head span:last-child { white-space: nowrap; }
+.bar { height: 4px; background: var(--line); border-radius: 2px; margin-bottom: 6px; }
+.bar > span { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+.meta { margin-top: 6px; font-size: 11.5px; color: var(--muted); white-space: normal; }
+.typing { color: var(--muted); }
+form { position: sticky; bottom: 0; background: var(--bg); padding: 10px 0 16px; border-top: 1px solid var(--line); }
+.box { display: flex; gap: 8px; align-items: flex-end; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; }
+.box:focus-within { border-color: var(--accent); }
+textarea { flex: 1; border: 0; outline: 0; resize: none; background: transparent; color: var(--ink); font: inherit; max-height: 160px; min-height: 24px; padding: 4px 6px; }
+button.send { border: 0; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 600; padding: 8px 16px; border-radius: 10px; cursor: pointer; }
+button.send:disabled { opacity: .5; cursor: not-allowed; }
+.hint { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-top: 6px; padding: 0 4px; }
+@media (max-width: 560px) { .msg { max-width: 100%; } header { align-items: flex-start; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>Şirket Bilgi Asistanı</h1>
+      <div class="sub">Yerel RAG · Ollama · Qdrant · kaynak doğrulamalı cevaplar</div>
+    </div>
+    <div class="pills" aria-live="polite">
+      <span class="pill" id="p-ollama"><span class="dot"></span>Ollama</span>
+      <span class="pill" id="p-qdrant"><span class="dot"></span>Qdrant</span>
+      <span class="pill" id="p-model"><span class="dot"></span>Model</span>
+    </div>
+  </header>
+  <div class="alert" id="alert" role="status"></div>
+  <div class="notice">Bağımsız öğrenci/portföy demosudur; şirketin resmî ürünü değildir. Cevaplar yalnızca indekslenen kaynak sayfalarına dayanır ve sohbet geçmişi modele gönderilmez — her soruyu tam yazın.</div>
+
+  <main id="chat" aria-live="polite">
+    <div class="empty" id="empty">
+      <h2>Kaynaklar hakkında bir soru sorun</h2>
+      <div>Her cevap, getirilen metinlerden birebir alıntıyla doğrulanır.</div>
+      <div class="chips">
+        <button class="chip" type="button">Otel konseptleri nelerdir?</button>
+        <button class="chip" type="button">Rezervasyon onayı nasıl gönderilir?</button>
+        <button class="chip" type="button">2028 yaz sezonu oda fiyatları ne kadar olacak?</button>
+      </div>
+    </div>
+  </main>
+
+  <form id="form">
+    <div class="box">
+      <textarea id="q" rows="1" maxlength="2500" placeholder="Sorunuzu yazın…" aria-label="Soru"></textarea>
+      <button class="send" id="send" type="submit">Gönder</button>
+    </div>
+    <div class="hint"><span>Enter: gönder · Shift+Enter: yeni satır</span><span id="count">0 / 2500</span></div>
+  </form>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const chat = $('chat'), q = $('q'), send = $('send');
+let busy = false;
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function pill(id, ok, label, title) {
+  const p = $(id); p.className = 'pill ' + (ok ? 'ok' : 'bad');
+  p.lastChild.textContent = label; p.title = title || '';
+}
+function scrollDown() { window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'}); }
+const safeUrl = u => /^https?:\/\//i.test(u) ? u : '#';
+
+async function loadStatus() {
+  try {
+    const s = await (await fetch('/api/status')).json();
+    pill('p-ollama', s.ollama.ok, 'Ollama', s.ollama.error || 'Bağlı, modeller hazır');
+    pill('p-qdrant', s.qdrant.ok, s.qdrant.ok ? s.qdrant.chunk_count + ' parça' : 'Qdrant', s.qdrant.error || s.config.collection);
+    pill('p-model', s.ollama.ok, s.config.chat_model, 'Embedding: ' + s.config.embedding_model + ' · Top-K: ' + s.config.top_k);
+    const problems = [s.ollama.error, s.qdrant.error].filter(Boolean);
+    $('alert').style.display = problems.length ? 'block' : 'none';
+    $('alert').textContent = problems.join(' · ');
+  } catch {
+    $('alert').style.display = 'block';
+    $('alert').textContent = 'Arayüz sunucusuna ulaşılamadı. Terminalde "npm start" çalışıyor mu?';
+  }
+}
+
+function botMessage(r) {
+  const m = el('div', 'msg bot');
+  const badge = r.answerable ? ['ok', 'Kaynaklarla doğrulandı'] : r.validation_error ? ['bad', 'Kanıt doğrulanamadı'] : ['warn', 'Kaynaklarda bilgi yok'];
+  m.append(el('span', 'badge ' + badge[0], badge[1]), document.createElement('br'), document.createTextNode(r.answer));
+  if (r.used_sources?.length) {
+    const box = el('div', 'sources', 'Kaynaklar:'), ul = el('ul');
+    for (const s of r.used_sources) {
+      const li = el('li'), a = el('a', null, s.title);
+      a.href = safeUrl(s.url); a.target = '_blank'; a.rel = 'noopener noreferrer';
+      li.append(a); ul.append(li);
+    }
+    box.append(ul); m.append(box);
+  }
+  if (r.retrieved?.length) {
+    const d = el('details'); d.append(el('summary', null, 'Getirilen ' + r.retrieved.length + ' metin parçası'));
+    for (const c of r.retrieved) {
+      const box = el('div', 'chunk'), head = el('div', 'chunk-head');
+      head.append(el('span', null, 'K' + c.label + ' · ' + c.source_title), el('span', null, 'benzerlik ' + Number(c.score).toFixed(3)));
+      const bar = el('div', 'bar'), fill = el('span'); fill.style.width = Math.max(0, Math.min(1, c.score)) * 100 + '%'; bar.append(fill);
+      box.append(head, bar, el('div', null, c.text)); d.append(box);
+    }
+    m.append(d);
+  }
+  if (r.timings_ms) m.append(el('div', 'meta', 'Süre: ' + (r.timings_ms.total / 1000).toFixed(1) + ' sn'));
+  return m;
+}
+
+async function ask(text) {
+  text = text.trim();
+  if (!text || busy) return;
+  busy = true; send.disabled = true;
+  $('empty')?.remove();
+  chat.append(el('div', 'msg user', text));
+  q.value = ''; resize();
+  const wait = el('div', 'msg bot typing', 'Yanıt hazırlanıyor…');
+  chat.append(wait); scrollDown();
+  const t0 = Date.now();
+  const timer = setInterval(() => {
+    const s = Math.round((Date.now() - t0) / 1000);
+    wait.textContent = 'Yanıt hazırlanıyor… ' + s + ' sn' + (s > 15 ? ' (yerel model belleğe yükleniyor olabilir)' : '');
+  }, 1000);
+  try {
+    const res = await fetch('/api/chat', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({question: text})});
+    const data = await res.json();
+    wait.replaceWith(res.ok ? botMessage(data) : (() => {
+      const m = el('div', 'msg bot'); m.append(el('span', 'badge bad', 'Hata'), document.createElement('br'), document.createTextNode(data.error || 'Bilinmeyen hata')); return m;
+    })());
+    if (!res.ok) loadStatus();
+  } catch {
+    wait.replaceWith(el('div', 'msg bot', 'Sunucuya ulaşılamadı.'));
+  } finally {
+    clearInterval(timer); busy = false; send.disabled = false; q.focus(); scrollDown();
+  }
+}
+
+function resize() { q.style.height = 'auto'; q.style.height = q.scrollHeight + 'px'; $('count').textContent = q.value.length + ' / 2500'; }
+q.addEventListener('input', resize);
+q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(q.value); } });
+$('form').addEventListener('submit', e => { e.preventDefault(); ask(q.value); });
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => ask(c.textContent)));
+loadStatus();
+q.focus();
+</script>
+</body>
+</html>
